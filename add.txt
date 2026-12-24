@@ -1,0 +1,604 @@
+*
+ RemindMe - C Web Server + Menu Driven DSA Program
+
+ Build:
+ gcc main.c -o remindme.exe -lws2_32
+
+ Run:
+ .\remindme.exe
+
+ Website:
+ http://localhost:8080
+*/
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+#include <time.h>
+
+#ifdef _WIN32
+#include <winsock2.h>
+#include <ws2tcpip.h>
+#include <windows.h>
+typedef SOCKET socket_t;
+#define CLOSESOCKET closesocket
+#else
+#include <unistd.h>
+#include <sys/socket.h>
+#include <netinet/in.h>
+
+
+
+#include <arpa/inet.h>
+#include <pthread.h>
+typedef int socket_t;
+#define INVALID_SOCKET (-1)
+#define SOCKET_ERROR (-1)
+#define CLOSESOCKET close
+#endif
+
+#define PORT 8080
+#define BUFFER_SIZE 8192
+#define MAX_TASKS 100
+
+/* LINKED LIST */
+
+typedef struct TaskNode {
+    int id;
+    char title[100];
+    int priority;
+    struct TaskNode *next;
+} TaskNode;
+
+TaskNode *taskHead = NULL;
+int nextTaskId = 1;
+
+/* QUEUE */
+
+typedef struct {
+    int items[MAX_TASKS];
+    int front, rear, count;
+} Queue;
+
+void queueInit(Queue *q) {
+    q->front = 0;
+    q->rear = -1;
+    q->count = 0;
+}
+
+int enqueue(Queue *q, int value) {
+    if (q->count == MAX_TASKS) return 0;
+    q->rear = (q->rear + 1) % MAX_TASKS;
+    q->items[q->rear] = value;
+    q->count++;
+    return 1;
+}
+
+int dequeue(Queue *q, int *value) {
+    if (!q->count) return 0;
+    *value = q->items[q->front];
+    q->front = (q->front + 1) % MAX_TASKS;
+    q->count--;
+    return 1;
+}
+
+/* STACK */
+
+typedef struct {
+    int items[MAX_TASKS];
+    int top;
+} Stack;
+
+void stackInit(Stack *s) {
+    s->top = -1;
+}
+
+int push(Stack *s, int value) {
+    if (s->top >= MAX_TASKS - 1) return 0;
+    s->items[++s->top] = value;
+    return 1;
+}
+
+int pop(Stack *s, int *value) {
+    if (s->top < 0) return 0;
+    *value = s->items[s->top--];
+    return 1;
+}
+
+/* LINKED LIST OPERATIONS */
+
+int taskCount(void) {
+    int count = 0;
+    TaskNode *current = taskHead;
+
+    while (current) {
+        count++;
+        current = current->next;
+    }
+    return count;
+}
+
+void addTaskNode(int id, const char *title, int priority) {
+    TaskNode *node = malloc(sizeof(TaskNode));
+    if (!node) return;
+
+    node->id = id;
+    node->priority = priority;
+    snprintf(node->title, sizeof(node->title), "%s", title);
+
+    node->next = taskHead;
+    taskHead = node;
+}
+
+TaskNode *searchTask(int id) {
+    TaskNode *current = taskHead;
+
+    while (current) {
+        if (current->id == id) return current;
+        current = current->next;
+    }
+    return NULL;
+}
+
+void viewTasks(void) {
+    TaskNode *current = taskHead;
+
+    if (!current) {
+        printf("\nNo tasks available.\n");
+        return;
+    }
+
+    printf("\n========== MY TASKS ==========\n");
+
+    while (current) {
+        printf("\nID       : %d", current->id);
+        printf("\nTask     : %s", current->title);
+        printf("\nPriority : %d\n", current->priority);
+        current = current->next;
+    }
+    printf("\n==============================\n");
+}
+
+void addTask(void) {
+    char title[100];
+    int priority;
+
+    if (taskCount() >= MAX_TASKS) {
+        printf("\nTask limit reached.\n");
+        return;
+    }
+
+    printf("\nEnter task title: ");
+    if (!fgets(title, sizeof(title), stdin)) return;
+    title[strcspn(title, "\n")] = '\0';
+
+    if (strlen(title) == 0) {
+        printf("Task title cannot be empty.\n");
+        return;
+    }
+
+    printf("Enter priority (1-5): ");
+    if (scanf("%d", &priority) != 1) {
+        printf("Invalid priority.\n");
+        while (getchar() != '\n');
+        return;
+    }
+    while (getchar() != '\n');
+
+    if (priority < 1 || priority > 5) {
+        printf("Priority must be between 1 and 5.\n");
+        return;
+    }
+
+    addTaskNode(nextTaskId, title, priority);
+    printf("\nTask added successfully! Task ID: %d\n", nextTaskId);
+    nextTaskId++;
+}
+
+void searchTaskMenu(void) {
+    int id;
+    printf("\nEnter task ID to search: ");
+
+    if (scanf("%d", &id) != 1) {
+        printf("Invalid ID.\n");
+        while (getchar() != '\n');
+        return;
+    }
+    while (getchar() != '\n');
+
+    TaskNode *task = searchTask(id);
+
+    if (task) {
+        printf("\nTask found!");
+        printf("\nID: %d", task->id);
+        printf("\nTitle: %s", task->title);
+        printf("\nPriority: %d\n", task->priority);
+    } else {
+        printf("\nTask not found.\n");
+    }
+}
+
+void updateTask(void) {
+    int id, priority;
+    char title[100];
+
+    printf("\nEnter task ID to update: ");
+
+    if (scanf("%d", &id) != 1) {
+        printf("Invalid ID.\n");
+        while (getchar() != '\n');
+        return;
+    }
+    while (getchar() != '\n');
+
+    TaskNode *task = searchTask(id);
+
+    if (!task) {
+        printf("\nTask not found.\n");
+        return;
+    }
+
+    printf("Enter new task title: ");
+    if (!fgets(title, sizeof(title), stdin)) return;
+    title[strcspn(title, "\n")] = '\0';
+
+    if (strlen(title) == 0) {
+        printf("Task title cannot be empty.\n");
+        return;
+    }
+
+    printf("Enter new priority (1-5): ");
+
+    if (scanf("%d", &priority) != 1) {
+        printf("Invalid priority.\n");
+        while (getchar() != '\n');
+        return;
+    }
+    while (getchar() != '\n');
+
+    if (priority < 1 || priority > 5) {
+        printf("Priority must be between 1 and 5.\n");
+        return;
+    }
+
+    snprintf(task->title, sizeof(task->title), "%s", title);
+    task->priority = priority;
+
+    printf("\nTask updated successfully!\n");
+}
+
+void deleteTask(void) {
+    int id;
+
+    printf("\nEnter task ID to delete: ");
+
+    if (scanf("%d", &id) != 1) {
+        printf("Invalid ID.\n");
+        while (getchar() != '\n');
+        return;
+    }
+    while (getchar() != '\n');
+
+    TaskNode *current = taskHead;
+    TaskNode *previous = NULL;
+
+    while (current) {
+        if (current->id == id) {
+            if (previous)
+                previous->next = current->next;
+            else
+                taskHead = current->next;
+
+            free(current);
+            printf("\nTask deleted successfully!\n");
+            return;
+        }
+
+        previous = current;
+        current = current->next;
+    }
+
+    printf("\nTask not found.\n");
+}
+
+/* INSERTION SORT */
+
+void sortPriorities(int values[], int n) {
+    int i, j, key;
+
+    for (i = 1; i < n; i++) {
+        key = values[i];
+        j = i - 1;
+
+        while (j >= 0 && values[j] < key) {
+            values[j + 1] = values[j];
+            j--;
+        }
+        values[j + 1] = key;
+    }
+}
+
+/* DSA DEMONSTRATION */
+
+void demonstrateDSA(void) {
+    Queue reminders;
+    Stack recentActions;
+    int sample[] = {2, 1, 3};
+    int value, i;
+
+    queueInit(&reminders);
+    stackInit(&recentActions);
+
+    enqueue(&reminders, 101);
+    enqueue(&reminders, 102);
+    dequeue(&reminders, &value);
+
+    push(&recentActions, 101);
+    pop(&recentActions, &value);
+
+    sortPriorities(sample, 3);
+
+    printf("\n====== DSA DEMONSTRATION ======\n");
+    printf("Queue: enqueue and dequeue completed.\n");
+    printf("Stack: push and pop completed.\n");
+    printf("Linked List: used to store tasks.\n");
+    printf("Linear Search: used to find task IDs.\n");
+    printf("Insertion Sort: ");
+
+    for (i = 0; i < 3; i++)
+        printf("%d ", sample[i]);
+
+    printf("\nDSA demonstration completed.\n");
+}
+
+/* TERMINAL MENU */
+
+void terminalMenu(void) {
+    int choice;
+
+    while (1) {
+        printf("\n\n");
+        printf("=================================\n");
+        printf("       REMINDME TASK MANAGER\n");
+        printf("=================================\n");
+        printf("1. Add Task\n");
+        printf("2. View All Tasks\n");
+        printf("3. Search Task\n");
+        printf("4. Update Task\n");
+        printf("5. Delete Task\n");
+        printf("6. DSA Demonstration\n");
+        printf("7. Exit\n");
+        printf("=================================\n");
+        printf("Enter your choice: ");
+
+        if (scanf("%d", &choice) != 1) {
+            printf("\nPlease enter a valid number.\n");
+            while (getchar() != '\n');
+            continue;
+        }
+        while (getchar() != '\n');
+
+        switch (choice) {
+            case 1: addTask(); break;
+            case 2: viewTasks(); break;
+            case 3: searchTaskMenu(); break;
+            case 4: updateTask(); break;
+            case 5: deleteTask(); break;
+            case 6: demonstrateDSA(); break;
+            case 7:
+                printf("\nThank you for using RemindMe!\n");
+                return;
+            default:
+                printf("\nInvalid choice. Try again.\n");
+        }
+    }
+}
+
+/* SEND DATA TO BROWSER */
+
+int sendAll(socket_t client, const char *data, int length) {
+    int sent = 0;
+
+    while (sent < length) {
+        int n = send(client, data + sent, length - sent, 0);
+        if (n <= 0) return 0;
+        sent += n;
+    }
+    return 1;
+}
+
+/* SEND HTML OR CSS FILE */
+
+void sendFile(socket_t client, const char *path,
+              const char *contentType) {
+    FILE *fp = fopen(path, "rb");
+    char header[512];
+    char buffer[BUFFER_SIZE];
+    long size;
+
+    if (!fp) {
+        const char *msg =
+            "HTTP/1.1 404 Not Found\r\n"
+            "Content-Type: text/plain\r\n"
+            "Content-Length: 9\r\n"
+            "Connection: close\r\n\r\nNot Found";
+
+        sendAll(client, msg, (int)strlen(msg));
+        return;
+    }
+
+    fseek(fp, 0, SEEK_END);
+    size = ftell(fp);
+    rewind(fp);
+
+    snprintf(header, sizeof(header),
+        "HTTP/1.1 200 OK\r\n"
+        "Content-Type: %s\r\n"
+        "Content-Length: %ld\r\n"
+        "Connection: close\r\n"
+        "Cache-Control: no-cache\r\n\r\n",
+        contentType, size);
+
+    sendAll(client, header, (int)strlen(header));
+
+    while (!feof(fp)) {
+        size_t n = fread(buffer, 1, sizeof(buffer), fp);
+        if (n) sendAll(client, buffer, (int)n);
+    }
+
+    fclose(fp);
+}
+
+/* HANDLE BROWSER REQUEST */
+
+void handleClient(socket_t client) {
+    char request[BUFFER_SIZE] = {0};
+
+    int received = recv(client, request, sizeof(request) - 1, 0);
+    if (received <= 0) return;
+
+    if (strncmp(request, "GET / ", 6) == 0 ||
+        strncmp(request, "GET /index.html", 14) == 0) {
+        sendFile(client, "index.html", "text/html; charset=utf-8");
+    }
+    else if (strncmp(request, "GET /style.css", 14) == 0) {
+        sendFile(client, "style.css", "text/css; charset=utf-8");
+    }
+    else {
+        const char *msg =
+            "HTTP/1.1 404 Not Found\r\n"
+            "Content-Type: text/plain\r\n"
+            "Content-Length: 9\r\n"
+            "Connection: close\r\n\r\nNot Found";
+
+        sendAll(client, msg, (int)strlen(msg));
+    }
+}
+
+/* WEBSITE SERVER THREAD */
+
+#ifdef _WIN32
+DWORD WINAPI webServer(LPVOID argument)
+#else
+void *webServer(void *argument)
+#endif
+{
+    socket_t server, client;
+    struct sockaddr_in address;
+    int opt = 1;
+
+    (void)argument;
+
+    server = socket(AF_INET, SOCK_STREAM, 0);
+
+    if (server == INVALID_SOCKET) {
+        printf("\nCould not create website server socket.\n");
+#ifdef _WIN32
+        return 1;
+#else
+        return NULL;
+#endif
+    }
+
+#ifdef _WIN32
+    setsockopt(server, SOL_SOCKET, SO_REUSEADDR,
+               (const char *)&opt, sizeof(opt));
+#else
+    setsockopt(server, SOL_SOCKET, SO_REUSEADDR,
+               &opt, sizeof(opt));
+#endif
+
+    memset(&address, 0, sizeof(address));
+    address.sin_family = AF_INET;
+    address.sin_addr.s_addr = INADDR_ANY;
+    address.sin_port = htons(PORT);
+
+    if (bind(server, (struct sockaddr *)&address,
+             sizeof(address)) == SOCKET_ERROR) {
+        printf("\nPort %d is busy. Close the other server.\n", PORT);
+        CLOSESOCKET(server);
+#ifdef _WIN32
+        return 1;
+#else
+        return NULL;
+#endif
+    }
+
+    if (listen(server, 10) == SOCKET_ERROR) {
+        printf("\nCould not start website server.\n");
+        CLOSESOCKET(server);
+#ifdef _WIN32
+        return 1;
+#else
+        return NULL;
+#endif
+    }
+
+    printf("\nWebsite is running at http://localhost:%d\n", PORT);
+
+    while (1) {
+        client = accept(server, NULL, NULL);
+
+        if (client == INVALID_SOCKET)
+            continue;
+
+        handleClient(client);
+        CLOSESOCKET(client);
+    }
+
+    CLOSESOCKET(server);
+
+#ifdef _WIN32
+    return 0;
+#else
+    return NULL;
+#endif
+}
+
+/* MAIN FUNCTION */
+
+int main(void) {
+
+#ifdef _WIN32
+    WSADATA wsa;
+    HANDLE serverThread;
+
+    if (WSAStartup(MAKEWORD(2, 2), &wsa) != 0) {
+        printf("Winsock initialization failed.\n");
+        return 1;
+    }
+
+    serverThread = CreateThread(
+        NULL, 0, webServer, NULL, 0, NULL
+    );
+
+    if (!serverThread) {
+        printf("Could not start website server thread.\n");
+        WSACleanup();
+        return 1;
+    }
+
+    CloseHandle(serverThread);
+
+#else
+    pthread_t serverThread;
+
+    if (pthread_create(&serverThread, NULL, webServer, NULL) != 0) {
+        printf("Could not start website server thread.\n");
+        return 1;
+    }
+
+    pthread_detach(serverThread);
+#endif
+
+    printf("\nRemindMe started successfully!\n");
+    printf("Terminal menu and website server are active.\n");
+
+    terminalMenu();
+
+#ifdef _WIN32
+    WSACleanup();
+#endif
+
+    return 0;
+}

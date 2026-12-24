@@ -1,0 +1,2 @@
+# User account data placeholder
+# The current demo stores accounts in browser localStorage.

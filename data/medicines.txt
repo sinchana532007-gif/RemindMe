@@ -1,0 +1,3 @@
+# Medication data placeholder
+# Medication details are currently stored with tasks
+# in browser localStorage.

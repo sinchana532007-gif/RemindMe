@@ -1,0 +1,1583 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RemindMe | Smart Daily Reminders</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<section id="authScreen" class="auth-wrap">
+<div class="auth-card">
+<div class="brand-mark">✦</div>
+<h1>RemindMe</h1>
+<p class="muted">A little reminder makes every day easier.</p>
+
+<div class="auth-tabs">
+<button id="loginTab" class="tab active" type="button">Login</button>
+<button id="registerTab" class="tab" type="button">Create account</button>
+</div>
+
+<form id="loginForm">
+<label>Email</label>
+<input id="loginEmail" type="email" placeholder="Enter your email" required>
+<label>Password</label>
+<input id="loginPassword" type="password" placeholder="Enter your password" required>
+<button class="primary full" type="submit">Login</button>
+</form>
+
+<form id="registerForm" class="hidden">
+<label>Your name</label>
+<input id="registerName" type="text" placeholder="Enter your name" required>
+<label>Email</label>
+<input id="registerEmail" type="email" placeholder="Enter your email" required>
+<label>Password</label>
+<input id="registerPassword" type="password" minlength="4" placeholder="Create a password" required>
+<button class="primary full" type="submit">Create account</button>
+</form>
+
+<p id="authMessage" class="message"></p>
+<p class="tiny muted">Mini-project demo: account data is stored in this browser.</p>
+</div>
+</section>
+
+<div id="app" class="app hidden">
+<aside class="sidebar">
+<div class="side-brand"><span>✦</span><strong>RemindMe</strong></div>
+<div class="side-user">
+<div class="avatar" id="sideAvatar">U</div>
+<div><b id="sideName">User</b><small>Personal workspace</small></div>
+</div>
+<nav>
+<button class="nav-link active" data-view="dashboard"><span>⌂</span> Dashboard</button>
+<button class="nav-link" data-view="addTask"><span>＋</span> Add Task</button>
+<button class="nav-link" data-view="myTasks"><span>▤</span> My Tasks</button>
+<button class="nav-link" data-view="profile"><span>♡</span> My Profile</button>
+</nav>
+<button id="logoutBtn" class="logout">↪ Logout</button>
+</aside>
+
+<main class="main-area">
+<header class="topbar">
+<div>
+<span class="eyebrow">YOUR PERSONAL PLANNER</span>
+<h2 id="pageTitle">Dashboard</h2>
+</div>
+<div class="top-right">
+<span id="todayLabel"></span>
+<div class="notification-wrap">
+<button id="notificationBell" class="notification-bell" type="button">🔔<span id="notificationBadge" class="notification-badge hidden">0</span></button>
+<div id="notificationDropdown" class="notification-dropdown hidden">
+<div class="notification-dropdown-head">
+<strong>Notifications</strong>
+<button id="enableVoiceBtn" class="text-button" type="button">Enable voice</button>
+</div>
+<div id="notificationList" class="task-list"></div>
+<p class="tiny muted">Keep this website open and your device awake for voice alerts.</p>
+</div>
+</div>
+<div class="avatar small-avatar" id="topAvatar">U</div>
+</div>
+</header>
+
+<section id="dashboardView" class="view">
+<div class="welcome-banner">
+<div>
+<span class="eyebrow">HELLO THERE ✨</span>
+<h1>Welcome back, <span id="welcomeName">friend</span>!</h1>
+<p>Make today count, one task at a time.</p>
+</div>
+<div class="banner-art">☀️</div>
+</div>
+
+<div class="stats-grid">
+<article class="stat-card"><span>All tasks</span><strong id="statAll">0</strong><small>Everything you planned</small></article>
+<article class="stat-card"><span>Completed</span><strong id="statDone">0</strong><small>Nice work!</small></article>
+<article class="stat-card"><span>Pending</span><strong id="statPending">0</strong><small>Still on your list</small></article>
+</div>
+
+<div class="section-heading">
+<div><h3>Upcoming tasks</h3><p class="muted">Your next reminders</p></div>
+<button class="text-button" data-goto="myTasks">View all →</button>
+</div>
+<div id="upcomingList" class="task-list"></div>
+</section>
+
+<section id="addTaskView" class="view hidden">
+<div class="content-card">
+<div class="section-heading">
+<div><h3>Create a reminder</h3><p class="muted">Add a task and choose when you want to be reminded.</p></div>
+</div>
+
+<form id="taskForm" class="form-grid">
+<div class="field full-field">
+<label for="taskTitle">Task title *</label>
+<input id="taskTitle" required placeholder="e.g. Complete assignment">
+</div>
+
+<div class="field">
+<label for="taskCategory">Category *</label>
+<select id="taskCategory" required>
+<option value="Study">Study</option>
+<option value="Personal">Personal</option>
+<option value="Work">Work</option>
+<option value="Medication">Medication</option>
+<option value="Cooking">Cooking</option>
+<option value="Shopping">Shopping</option>
+<option value="Exercise">Exercise</option>
+<option value="Other">Other</option>
+</select>
+</div>
+
+<div class="field">
+<label for="taskPriority">Priority</label>
+<select id="taskPriority">
+<option>Medium</option>
+<option>High</option>
+<option>Low</option>
+</select>
+</div>
+
+<div class="field full-field">
+<label for="taskDescription">Description</label>
+<textarea id="taskDescription" rows="2" placeholder="Add a few details (optional)"></textarea>
+</div>
+
+<div class="field">
+<label for="taskDate">Date *</label>
+<input id="taskDate" type="date" required>
+</div>
+
+<div class="field">
+<label>Time *</label>
+<div class="time-picker-row">
+<select id="taskHour" required aria-label="Hour">
+<option value="">Hour</option>
+<option>01</option><option>02</option><option>03</option>
+<option>04</option><option>05</option><option>06</option>
+<option>07</option><option>08</option><option>09</option>
+<option>10</option><option>11</option><option>12</option>
+</select>
+<span>:</span>
+<select id="taskMinute" required aria-label="Minute">
+<option value="">Minute</option>
+<option>00</option><option>01</option><option>02</option>
+<option>03</option><option>04</option><option>05</option>
+<option>06</option><option>07</option><option>08</option>
+<option>09</option><option>10</option><option>11</option>
+<option>12</option><option>13</option><option>14</option>
+<option>15</option><option>16</option><option>17</option>
+<option>18</option><option>19</option><option>20</option>
+<option>21</option><option>22</option><option>23</option>
+<option>24</option><option>25</option><option>26</option>
+<option>27</option><option>28</option><option>29</option>
+<option>30</option><option>31</option><option>32</option>
+<option>33</option><option>34</option><option>35</option>
+<option>36</option><option>37</option><option>38</option>
+<option>39</option><option>40</option><option>41</option>
+<option>42</option><option>43</option><option>44</option>
+<option>45</option><option>46</option><option>47</option>
+<option>48</option><option>49</option><option>50</option>
+<option>51</option><option>52</option><option>53</option>
+<option>54</option><option>55</option><option>56</option>
+<option>57</option><option>58</option><option>59</option>
+</select>
+<select id="taskPeriod" required aria-label="AM or PM">
+<option value="">AM/PM</option>
+<option>AM</option>
+<option>PM</option>
+</select>
+</div>
+<small class="muted">Choose hour, minute and AM/PM.</small>
+</div>
+
+<div class="field full-field">
+<label for="reminderBefore">Reminder</label>
+<select id="reminderBefore">
+<option value="0">At the scheduled time</option>
+<option value="2">2 days before and at scheduled time</option>
+<option value="3">3 days before and at scheduled time</option>
+</select>
+</div>
+
+<div id="medicationFields" class="medication-panel hidden full-field">
+<div class="form-grid inner-grid">
+<div class="field">
+<label for="medicineName">Medicine name *</label>
+<input id="medicineName" placeholder="e.g. Vitamin C">
+</div>
+<div class="field">
+<label for="medicineDosage">Dosage / instructions</label>
+<input id="medicineDosage" placeholder="Enter as prescribed">
+</div>
+<div class="field">
+<label for="medicineStart">Start date *</label>
+<input id="medicineStart" type="date">
+</div>
+<div class="field">
+<label for="medicineDays">Number of days *</label>
+<input id="medicineDays" type="number" min="1" max="365" placeholder="e.g. 10">
+</div>
+<div class="field full-field">
+<label class="check-row"><input id="medicineDaily" type="checkbox" checked> Repeat every day</label>
+</div>
+</div>
+</div>
+
+<div class="full-field form-actions">
+<button type="reset" class="secondary">Clear</button>
+<button type="submit" class="primary">Save reminder</button>
+</div>
+</form>
+<p id="taskMessage" class="message"></p>
+</div>
+</section>
+
+<section id="myTasksView" class="view hidden">
+<div class="section-heading">
+<div><h3>My tasks</h3><p class="muted">All your reminders in one place, including medication.</p></div>
+<button class="primary" data-goto="addTask">＋ Add task</button>
+</div>
+<div class="filter-row">
+<input id="taskSearch" placeholder="Search tasks...">
+<select id="taskFilter">
+<option value="All">All categories</option>
+<option>Study</option><option>Personal</option><option>Work</option>
+<option>Medication</option><option>Cooking</option>
+<option>Shopping</option><option>Exercise</option><option>Other</option>
+</select>
+<select id="statusFilter">
+<option value="All">All status</option>
+<option value="Pending">Pending</option>
+<option value="Completed">Completed</option>
+</select>
+</div>
+<div id="allTasksList" class="task-list"></div>
+</section>
+
+<section id="profileView" class="view hidden">
+<div class="content-card profile-card">
+<div class="profile-avatar" id="profileAvatar">U</div>
+<div class="profile-photo-actions">
+<label class="photo-upload-label" for="profilePhoto">Upload profile photo</label>
+<button id="removeProfilePhoto" class="secondary" type="button">Remove Photo</button>
+</div>
+<input id="profilePhoto" type="file" accept="image/*">
+<h3>My Profile</h3>
+<p class="muted">Update your account details.</p>
+
+<form id="profileForm" class="profile-form">
+<label>Full name</label>
+<input id="profileName" required>
+<label>Nickname</label>
+<input id="profileNickname" placeholder="What should we call you?">
+<label>Email</label>
+<input id="profileEmail" type="email" required>
+
+<div class="avatar-customizer">
+<h4>✨ Create your avatar</h4>
+<p class="muted">Choose your look and save it as your profile avatar.</p>
+<div class="avatar-preview" id="avatarPreview">🙂</div>
+
+<label for="avatarFace">Face</label>
+<select id="avatarFace">
+<option value="🙂">Happy</option>
+<option value="😊">Smiling</option>
+<option value="😎">Cool</option>
+<option value="🥰">Lovely</option>
+<option value="🤓">Smart</option>
+<option value="😇">Angel</option>
+</select>
+
+<label for="avatarHair">Hair style</label>
+<select id="avatarHair">
+<option value="💇🏻‍♀️">Long hair</option>
+<option value="👩🏻">Short hair</option>
+<option value="👩🏽‍🦱">Curly hair</option>
+<option value="👱🏻‍♀️">Blonde hair</option>
+<option value="🧑🏻">Simple style</option>
+</select>
+
+<label for="avatarOutfit">Outfit</label>
+<select id="avatarOutfit">
+<option value="👕">Casual</option>
+<option value="👗">Dress</option>
+<option value="🧥">Jacket</option>
+<option value="🥼">Professional</option>
+<option value="🧢">Sporty</option>
+</select>
+
+<label for="avatarSkin">Skin tone</label>
+<select id="avatarSkin">
+<option value="🏻">Light</option>
+<option value="🏼">Medium-light</option>
+<option value="🏽">Medium</option>
+<option value="🏾">Medium-dark</option>
+<option value="🏿">Dark</option>
+</select>
+
+<button id="saveAvatar" class="secondary" type="button">Use This Avatar</button>
+</div>
+<button class="primary" type="submit">Save profile</button>
+</form>
+<p id="profileMessage" class="message"></p>
+</div>
+</section>
+
+<footer>RemindMe · Smart Daily Task & Reminder System</footer>
+</main>
+</div>
+
+<div id="alarmOverlay" class="alarm-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="alarmTitle">
+<div class="alarm-box">
+<div class="alarm-bell">⏰</div>
+<span class="eyebrow">REMINDME ALARM</span>
+<h2 id="alarmTitle">It's reminder time!</h2>
+<h3 id="alarmTaskName">Your task</h3>
+<p id="alarmTaskDetails">Please take care of your reminder.</p>
+<div class="alarm-time" id="alarmTaskTime"></div>
+<div class="alarm-actions">
+<button id="alarmComplete" class="primary" type="button">✓ Completed</button>
+<button id="alarmSnooze" class="secondary" type="button">⏳ Pending · Snooze 5 min</button>
+<button id="alarmStop" class="delete-btn" type="button">■ Stop / Ignore</button>
+</div>
+<p class="tiny muted">Snooze will ring again in five minutes. Stop only silences this alarm.</p>
+</div>
+</div>
+
+<style>
+.time-picker-row{display:flex;align-items:center;gap:7px}
+.time-picker-row select{min-width:0;flex:1}
+.profile-photo-actions{display:flex;justify-content:center;align-items:center;gap:10px;flex-wrap:wrap;margin:10px 0}
+.profile-photo-actions .photo-upload-label{margin:0}
+#profilePhoto{display:none}
+.avatar-customizer{width:100%;max-width:440px;margin:22px auto;padding:18px;border:1px solid #e6e8ef;border-radius:16px;text-align:left}
+.avatar-customizer h4{margin:0 0 6px}
+.avatar-customizer label{display:block;margin:12px 0 5px}
+.avatar-customizer select{width:100%;padding:10px;border:1px solid #ddd;border-radius:9px}
+.saved-avatar{display:inline-flex;align-items:center;justify-content:center;font-size:22px;white-space:nowrap}
+.avatar-preview{width:112px;height:112px;margin:12px auto;border-radius:50%;display:flex;align-items:center;justify-content:center;background:#f1eaff;font-size:46px;border:4px solid white;box-shadow:0 2px 12px #0002}
+.alarm-overlay{position:fixed;inset:0;z-index:99999;background:#101426cc;display:flex;align-items:center;justify-content:center;padding:18px}
+.alarm-overlay.hidden{display:none}
+.alarm-box{background:white;width:min(100%,470px);padding:28px 24px;border-radius:22px;text-align:center;box-shadow:0 20px 70px #0005;animation:alarmPulse 1.4s infinite alternate}
+.alarm-bell{font-size:54px;margin-bottom:8px}
+.alarm-box h2{margin:8px 0}
+.alarm-box h3{font-size:22px;margin:12px 0}
+.alarm-box p{color:#657087}
+.alarm-time{font-size:18px;font-weight:700;margin:12px}
+.alarm-actions{display:grid;gap:10px;margin-top:20px}
+.alarm-actions button{width:100%;padding:13px;border:0;border-radius:10px;font-weight:700;cursor:pointer}
+.alarm-actions .delete-btn{background:#ffe3e3;color:#a33}
+@keyframes alarmPulse{from{transform:scale(1)}to{transform:scale(1.012)}}
+</style>
+
+<script>
+const $ = id => document.getElementById(id);
+
+const read = (key, fallback) => {
+  try {
+    return JSON.parse(localStorage.getItem(key)) ?? fallback;
+  } catch {
+    return fallback;
+  }
+};
+
+/* SAVE LOCALLY AND SYNCHRONIZE TASKS WITH THE C SERVER */
+let serverSaveQueue = Promise.resolve();
+
+const write = (key, value) => {
+  localStorage.setItem(key, JSON.stringify(value));
+
+  if (key === 'rm_tasks') {
+    const snapshot = JSON.stringify(value);
+
+    serverSaveQueue = serverSaveQueue
+      .then(() => fetch('/api/tasks', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: snapshot
+      }))
+      .then(response => {
+        if (!response.ok) {
+          throw new Error('Server returned ' + response.status);
+        }
+      })
+      .catch(error => console.error('Task server save failed:', error));
+  }
+};
+
+let users = read('rm_users', []);
+let tasks = read('rm_tasks', []);
+let currentUser = read('rm_current_user', null);
+let spoken = new Set(read('rm_spoken_alerts', []));
+let voiceEnabled = read('rm_voice_enabled', true);
+
+function localDateString(date) {
+  return `${date.getFullYear()}-${String(date.getMonth()+1).padStart(2,'0')}-${String(date.getDate()).padStart(2,'0')}`;
+}
+
+function selectedTaskTime() {
+  const hour = $('taskHour').value;
+  const minute = $('taskMinute').value;
+  const period = $('taskPeriod').value;
+
+  if (!hour || !minute || !period) return null;
+
+  let h = Number(hour) % 12;
+  if (period === 'PM') h += 12;
+
+  return `${String(h).padStart(2,'0')}:${minute}`;
+}
+
+/* VOICE ANNOUNCEMENT */
+function speakReminder(message) {
+  if (!voiceEnabled || !('speechSynthesis' in window)) return;
+
+  speechSynthesis.cancel();
+
+  const utterance = new SpeechSynthesisUtterance(message);
+  const voices = speechSynthesis.getVoices();
+
+  const selectedVoice =
+    voices.find(v => v.lang.toLowerCase() === 'en-in') ||
+    voices.find(v => v.lang.toLowerCase().startsWith('en-gb')) ||
+    voices.find(v => v.lang.toLowerCase().startsWith('en-us')) ||
+    voices.find(v => v.lang.toLowerCase().startsWith('en'));
+
+  if (selectedVoice) utterance.voice = selectedVoice;
+
+  utterance.lang = selectedVoice ? selectedVoice.lang : 'en-IN';
+  utterance.rate = 0.85;
+  utterance.pitch = 1.05;
+  utterance.volume = 1;
+
+  speechSynthesis.speak(utterance);
+}
+
+/* AUDIO CONTEXT */
+let alarmAudioContext = null;
+
+/* ENABLE VOICE AND BROWSER AUDIO */
+function unlockVoice() {
+  voiceEnabled = true;
+  write('rm_voice_enabled', true);
+
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (AudioContextClass && !alarmAudioContext) {
+      alarmAudioContext = new AudioContextClass();
+      alarmAudioContext.resume();
+    }
+  } catch (error) {
+    console.warn(error);
+  }
+
+  if ('speechSynthesis' in window) {
+    const test = new SpeechSynthesisUtterance(
+      'Voice reminders are enabled.'
+    );
+    test.lang = 'en-IN';
+    speechSynthesis.speak(test);
+  }
+
+  if (
+    'Notification' in window &&
+    Notification.permission === 'default'
+  ) {
+    Notification.requestPermission();
+  }
+}
+
+$('notificationBell').addEventListener('click', () => {
+  $('notificationDropdown').classList.toggle('hidden');
+  renderNotifications();
+
+  if (
+    'Notification' in window &&
+    Notification.permission === 'default'
+  ) {
+    Notification.requestPermission();
+  }
+});
+
+$('enableVoiceBtn').addEventListener('click', unlockVoice);
+
+document.addEventListener('click', event => {
+  if (!event.target.closest('.notification-wrap')) {
+    $('notificationDropdown').classList.add('hidden');
+  }
+});
+
+/* LOGIN AND REGISTRATION */
+function showAuthTab(which) {
+  $('loginForm').classList.toggle('hidden', which !== 'login');
+  $('registerForm').classList.toggle('hidden', which !== 'register');
+  $('loginTab').classList.toggle('active', which === 'login');
+  $('registerTab').classList.toggle('active', which === 'register');
+  $('authMessage').textContent = '';
+}
+
+$('loginTab').onclick = () => showAuthTab('login');
+$('registerTab').onclick = () => showAuthTab('register');
+
+$('registerForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const name = $('registerName').value.trim();
+  const email = $('registerEmail').value.trim().toLowerCase();
+  const password = $('registerPassword').value;
+
+  if (users.some(u => u.email === email)) {
+    $('authMessage').textContent =
+      'An account with this email already exists.';
+    return;
+  }
+
+  const user = {
+    id: Date.now(),
+    name,
+    nickname: '',
+    photo: '',
+    email,
+    password
+  };
+
+  users.push(user);
+  write('rm_users', users);
+
+  currentUser = {
+    id: user.id,
+    name,
+    nickname: '',
+    photo: '',
+    email
+  };
+
+  write('rm_current_user', currentUser);
+  startApp();
+});
+
+$('loginForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const email = $('loginEmail').value.trim().toLowerCase();
+  const password = $('loginPassword').value;
+
+  const user = users.find(
+    u => u.email === email && u.password === password
+  );
+
+  if (!user) {
+    $('authMessage').textContent =
+      'Email or password is incorrect. Please try again.';
+    return;
+  }
+
+  currentUser = {
+    id: user.id,
+    name: user.name,
+    nickname: user.nickname || '',
+    photo: user.photo || '',
+    email: user.email,
+    avatar: user.avatar || null
+  };
+
+  write('rm_current_user', currentUser);
+  startApp();
+});
+
+/* START APPLICATION */
+function startApp() {
+  if (!currentUser) return;
+
+  $('authScreen').classList.add('hidden');
+  $('app').classList.remove('hidden');
+
+  refreshUser();
+
+  $('todayLabel').textContent = new Date().toLocaleDateString(
+    undefined,
+    {
+      weekday: 'short',
+      month: 'short',
+      day: 'numeric'
+    }
+  );
+
+  showView('dashboard');
+  renderAll();
+  scheduleVoiceCheck();
+}
+
+function refreshUser() {
+  const name = currentUser.nickname || currentUser.name || 'User';
+  const initial = name.charAt(0).toUpperCase();
+  const photo = currentUser.photo || '';
+  const avatar = currentUser.avatar || null;
+
+  $('sideName').textContent = name;
+  $('welcomeName').textContent = name;
+
+  const avatarHTML = avatar
+    ? `<span class="saved-avatar">${escapeHtml(avatar.face)}${escapeHtml(avatar.hair)}${escapeHtml(avatar.outfit)}</span>`
+    : initial;
+
+  ['sideAvatar', 'topAvatar', 'profileAvatar'].forEach(id => {
+    const el = $(id);
+
+    if (photo) {
+      el.innerHTML = `<img src="${photo}" alt="Profile photo">`;
+      el.classList.add('has-photo');
+    } else {
+      el.innerHTML = avatarHTML;
+      el.classList.remove('has-photo');
+    }
+  });
+
+  $('profileName').value = currentUser.name || '';
+  $('profileNickname').value = currentUser.nickname || '';
+  $('profileEmail').value = currentUser.email || '';
+
+  if ($('avatarFace')) {
+    $('avatarFace').value = avatar?.face || '🙂';
+    $('avatarHair').value = avatar?.hair || '💇🏻‍♀️';
+    $('avatarOutfit').value = avatar?.outfit || '👕';
+    $('avatarSkin').value = avatar?.skin || '🏻';
+    updateAvatarPreview();
+  }
+}
+
+/* NAVIGATION */
+function showView(view) {
+  document.querySelectorAll('.view').forEach(v =>
+    v.classList.add('hidden')
+  );
+
+  $(view + 'View').classList.remove('hidden');
+
+  document.querySelectorAll('.nav-link').forEach(b =>
+    b.classList.toggle('active', b.dataset.view === view)
+  );
+
+  const titles = {
+    dashboard: 'Dashboard',
+    addTask: 'Add Task',
+    myTasks: 'My Tasks',
+    profile: 'My Profile'
+  };
+
+  $('pageTitle').textContent = titles[view];
+
+  if (view === 'myTasks') renderTasks();
+}
+
+document.querySelectorAll('.nav-link').forEach(button => {
+  button.addEventListener('click', () =>
+    showView(button.dataset.view)
+  );
+});
+
+document.querySelectorAll('[data-goto]').forEach(button => {
+  button.addEventListener('click', () =>
+    showView(button.dataset.goto)
+  );
+});
+
+$('logoutBtn').onclick = () => {
+  currentUser = null;
+  localStorage.removeItem('rm_current_user');
+
+  $('app').classList.add('hidden');
+  $('authScreen').classList.remove('hidden');
+
+  showAuthTab('login');
+};
+
+/* MEDICATION FORM */
+$('taskCategory').addEventListener('change', () => {
+  const isMedication =
+    $('taskCategory').value === 'Medication';
+
+  $('medicationFields').classList.toggle(
+    'hidden',
+    !isMedication
+  );
+
+  $('medicineName').required = isMedication;
+  $('medicineStart').required = isMedication;
+  $('medicineDays').required = isMedication;
+
+  if (isMedication) {
+    $('medicineStart').value =
+      $('taskDate').value || localDateString(new Date());
+  }
+});
+
+$('taskDate').value = localDateString(new Date());
+
+$('taskForm').addEventListener('reset', () => {
+  setTimeout(() => {
+    $('medicationFields').classList.add('hidden');
+    $('taskCategory').value = 'Study';
+    $('taskDate').value = localDateString(new Date());
+
+    $('medicineName').required = false;
+    $('medicineStart').required = false;
+    $('medicineDays').required = false;
+  }, 0);
+});
+
+/* ADD TASK */
+$('taskForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const category = $('taskCategory').value;
+  const isMedication = category === 'Medication';
+  const storedTime = selectedTaskTime();
+
+  if (!storedTime) {
+    $('taskMessage').textContent =
+      'Please choose hour, minute and AM/PM.';
+    $('taskHour').focus();
+    return;
+  }
+
+  const task = {
+    id: Date.now(),
+    userId: currentUser.id,
+    title: $('taskTitle').value.trim(),
+    category,
+    description: $('taskDescription').value.trim(),
+    date: isMedication
+      ? $('medicineStart').value
+      : $('taskDate').value,
+    time: storedTime,
+    priority: $('taskPriority').value,
+    reminderBefore: Number($('reminderBefore').value),
+    completed: false,
+    createdAt: Date.now()
+  };
+
+  if (isMedication) {
+    task.medicine = {
+      name: $('medicineName').value.trim(),
+      dosage: $('medicineDosage').value.trim(),
+      days: Number($('medicineDays').value),
+      daily: $('medicineDaily').checked
+    };
+
+    if (
+      !task.medicine.name ||
+      !task.medicine.days ||
+      !task.date
+    ) {
+      $('taskMessage').textContent =
+        'Please complete the required medication details.';
+      return;
+    }
+  }
+
+  tasks.push(task);
+  write('rm_tasks', tasks);
+
+  $('taskMessage').textContent =
+    'Reminder saved successfully!';
+
+  $('taskForm').reset();
+
+  $('taskDate').value = localDateString(new Date());
+  $('taskHour').value = '';
+  $('taskMinute').value = '';
+  $('taskPeriod').value = '';
+
+  $('medicationFields').classList.add('hidden');
+
+  renderAll();
+});
+
+/* TASK HELPERS */
+function userTasks() {
+  return tasks.filter(
+    t => String(t.userId) === String(currentUser.id)
+  );
+}
+
+function dateTime(task) {
+  return new Date(task.date + 'T' + task.time);
+}
+
+function nextDue(task, now = new Date()) {
+  const start = dateTime(task);
+
+  if (
+    task.category === 'Medication' &&
+    task.medicine?.daily &&
+    task.medicine.days > 1
+  ) {
+    const end = new Date(start);
+    end.setDate(end.getDate() + task.medicine.days - 1);
+
+    if (now < start) return start;
+
+    if (now <= end) {
+      const today = new Date(now);
+
+      today.setHours(
+        start.getHours(),
+        start.getMinutes(),
+        0,
+        0
+      );
+
+      if (today >= now) return today;
+
+      const tomorrow = new Date(today);
+      tomorrow.setDate(tomorrow.getDate() + 1);
+
+      return tomorrow <= end ? tomorrow : end;
+    }
+
+    return end;
+  }
+
+  return start;
+}
+
+function niceDate(task) {
+  return new Date(task.date + 'T00:00:00').toLocaleDateString(
+    undefined,
+    {
+      day: 'numeric',
+      month: 'short',
+      year: 'numeric'
+    }
+  );
+}
+
+function timeLabel(time) {
+  if (!time) return '';
+
+  const [hour, minute] = time.split(':').map(Number);
+
+  return `${(hour % 12) || 12}:${String(minute).padStart(2,'0')} ${hour >= 12 ? 'PM' : 'AM'}`;
+}
+
+function escapeHtml(value) {
+  return String(value ?? '').replace(/[&<>"']/g, c => ({
+    '&': '&amp;',
+    '<': '&lt;',
+    '>': '&gt;',
+    '"': '&quot;',
+    "'": '&#39;'
+  }[c]));
+}
+
+/* TASK CARD */
+function taskCard(task) {
+  const isMedication = task.category === 'Medication';
+  const due = nextDue(task);
+
+  const status = task.completed
+    ? 'Completed'
+    : due < new Date()
+      ? 'Overdue'
+      : 'Pending';
+
+  return `
+  <article class="task-card ${isMedication ? 'medicine-card' : ''}">
+    <div class="task-icon">${isMedication ? '💊' : '✦'}</div>
+
+    <div class="task-info">
+      <div class="task-title-row">
+        <h4>${escapeHtml(task.title)}</h4>
+        <span class="pill ${status.toLowerCase()}">${status}</span>
+      </div>
+
+      <p>
+        ${escapeHtml(task.description || task.category)}
+        ${
+          isMedication && task.medicine
+            ? `<br><b>Medicine:</b> ${escapeHtml(task.medicine.name)} · ${escapeHtml(task.medicine.dosage || '')} · ${escapeHtml(task.medicine.days)} days`
+            : ''
+        }
+      </p>
+
+      <small>📅 ${niceDate(task)} · ⏰ ${timeLabel(task.time)}</small>
+    </div>
+
+    <div class="task-actions">
+      <button type="button" class="complete-btn"
+        onclick="toggleTask('${String(task.id).replace(/'/g, '')}')">
+        ${task.completed ? 'Mark Pending' : 'Complete'}
+      </button>
+
+      <button type="button" class="delete-btn"
+        onclick="deleteTask('${String(task.id).replace(/'/g, '')}')">
+        Delete
+      </button>
+    </div>
+  </article>`;
+}
+
+/* RENDER TASKS */
+function renderTasks() {
+  const search = $('taskSearch').value.trim().toLowerCase();
+  const category = $('taskFilter').value;
+  const status = $('statusFilter').value;
+
+  const filtered = userTasks().filter(task => {
+    const matchesSearch =
+      String(task.title || '').toLowerCase().includes(search) ||
+      String(task.description || '').toLowerCase().includes(search);
+
+    const matchesCategory =
+      category === 'All' || task.category === category;
+
+    const matchesStatus =
+      status === 'All' ||
+      (status === 'Completed' && task.completed) ||
+      (status === 'Pending' && !task.completed);
+
+    return matchesSearch && matchesCategory && matchesStatus;
+  }).sort((a, b) => dateTime(a) - dateTime(b));
+
+  $('allTasksList').innerHTML = filtered.length
+    ? filtered.map(taskCard).join('')
+    : '<div class="empty-state">No tasks found. Add a reminder to get started!</div>';
+}
+
+$('taskSearch').addEventListener('input', renderTasks);
+$('taskFilter').addEventListener('change', renderTasks);
+$('statusFilter').addEventListener('change', renderTasks);
+
+/* DASHBOARD */
+function renderDashboard() {
+  const list = userTasks();
+
+  $('statAll').textContent = list.length;
+  $('statDone').textContent =
+    list.filter(t => t.completed).length;
+  $('statPending').textContent =
+    list.filter(t => !t.completed).length;
+
+  const upcoming = list
+    .filter(t => !t.completed)
+    .sort((a, b) => nextDue(a) - nextDue(b))
+    .slice(0, 5);
+
+  $('upcomingList').innerHTML = upcoming.length
+    ? upcoming.map(taskCard).join('')
+    : '<div class="empty-state">No upcoming tasks. Enjoy your free time!</div>';
+}
+
+function renderAll() {
+  renderDashboard();
+  renderTasks();
+  renderNotifications();
+}
+
+/* TASK ACTIONS */
+function toggleTask(id) {
+  tasks = tasks.map(task =>
+    String(task.id) === String(id)
+      ? { ...task, completed: !task.completed }
+      : task
+  );
+
+  write('rm_tasks', tasks);
+  renderAll();
+}
+
+function deleteTask(id) {
+  if (!confirm('Are you sure you want to delete this reminder?')) {
+    return;
+  }
+
+  const before = tasks.length;
+
+  tasks = tasks.filter(
+    task => String(task.id) !== String(id)
+  );
+
+  if (tasks.length === before) {
+    alert('Task not found. Please refresh the page and try again.');
+    return;
+  }
+
+  if (snoozeTimers.has(id)) {
+    clearTimeout(snoozeTimers.get(id));
+    snoozeTimers.delete(id);
+  }
+
+  write('rm_tasks', tasks);
+  renderAll();
+
+  $('taskMessage').textContent =
+    'Task deleted successfully!';
+}
+
+/* NOTIFICATIONS */
+function renderNotifications() {
+  const now = new Date();
+
+  const list = userTasks()
+    .filter(task => !task.completed)
+    .map(task => ({
+      ...task,
+      due: nextDue(task, now)
+    }))
+    .sort((a, b) => a.due - b.due);
+
+  const dueCount = list.filter(
+    task => task.due <= now
+  ).length;
+
+  $('notificationBadge').textContent = dueCount;
+
+  $('notificationBadge').classList.toggle(
+    'hidden',
+    dueCount === 0
+  );
+
+  $('notificationList').innerHTML = list.length
+    ? list.slice(0, 8).map(task => {
+        const diff = task.due - now;
+
+        const state =
+          diff < 0
+            ? 'Overdue'
+            : diff < 86400000
+              ? 'Due soon'
+              : 'Upcoming';
+
+        return `<article class="notification-item">
+          <div class="note-symbol">
+            ${task.category === 'Medication' ? '💊' : '🔔'}
+          </div>
+
+          <div>
+            <b>${escapeHtml(task.title)}</b>
+            <p>${escapeHtml(task.category)} · ${niceDate(task)} at ${timeLabel(task.time)}</p>
+          </div>
+
+          <span class="pill ${
+            state === 'Overdue'
+              ? 'overdue'
+              : state === 'Due soon'
+                ? 'due'
+                : 'pending'
+          }">${state}</span>
+        </article>`;
+      }).join('')
+    : '<div class="empty-state">You have no pending notifications.</div>';
+}
+
+/* AVATAR */
+function selectedAvatar() {
+  return {
+    face: $('avatarFace').value,
+    hair: $('avatarHair').value,
+    outfit: $('avatarOutfit').value,
+    skin: $('avatarSkin').value
+  };
+}
+
+function updateAvatarPreview() {
+  if (!$('avatarPreview')) return;
+
+  const a = selectedAvatar();
+
+  $('avatarPreview').textContent =
+    a.hair + a.face + a.outfit;
+}
+
+['avatarFace', 'avatarHair', 'avatarOutfit', 'avatarSkin']
+  .forEach(id => {
+    $(id).addEventListener('change', updateAvatarPreview);
+  });
+
+$('saveAvatar').addEventListener('click', () => {
+  currentUser = {
+    ...currentUser,
+    avatar: selectedAvatar(),
+    photo: ''
+  };
+
+  users = users.map(user =>
+    user.id === currentUser.id
+      ? {
+          ...user,
+          avatar: currentUser.avatar,
+          photo: ''
+        }
+      : user
+  );
+
+  write('rm_users', users);
+  write('rm_current_user', currentUser);
+
+  $('profilePhoto').value = '';
+
+  refreshUser();
+
+  $('profileMessage').textContent =
+    'Your avatar has been saved as your profile picture.';
+});
+
+/* PROFILE */
+$('profileForm').addEventListener('submit', e => {
+  e.preventDefault();
+
+  const name = $('profileName').value.trim();
+  const email = $('profileEmail').value.trim().toLowerCase();
+  const nickname = $('profileNickname').value.trim();
+
+  if (
+    users.some(
+      user => user.email === email &&
+      String(user.id) !== String(currentUser.id)
+    )
+  ) {
+    $('profileMessage').textContent =
+      'That email is already used by another account.';
+    return;
+  }
+
+  users = users.map(user =>
+    String(user.id) === String(currentUser.id)
+      ? { ...user, name, nickname, email }
+      : user
+  );
+
+  write('rm_users', users);
+
+  currentUser = {
+    ...currentUser,
+    name,
+    nickname,
+    email
+  };
+
+  write('rm_current_user', currentUser);
+
+  refreshUser();
+
+  $('profileMessage').textContent = 'Profile updated.';
+});
+
+/* PROFILE PHOTO */
+$('profilePhoto').addEventListener('change', event => {
+  const file = event.target.files[0];
+
+  if (!file) return;
+
+  if (
+    !file.type.startsWith('image/') ||
+    file.size > 2 * 1024 * 1024
+  ) {
+    $('profileMessage').textContent =
+      'Choose an image smaller than 2 MB.';
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = () => {
+    currentUser = {
+      ...currentUser,
+      photo: reader.result
+    };
+
+    write('rm_current_user', currentUser);
+
+    users = users.map(user =>
+      String(user.id) === String(currentUser.id)
+        ? { ...user, photo: reader.result }
+        : user
+    );
+
+    write('rm_users', users);
+
+    refreshUser();
+
+    $('profileMessage').textContent =
+      'Profile photo updated.';
+  };
+
+  reader.readAsDataURL(file);
+});
+
+$('removeProfilePhoto').addEventListener('click', () => {
+  currentUser = {
+    ...currentUser,
+    photo: ''
+  };
+
+  users = users.map(user =>
+    String(user.id) === String(currentUser.id)
+      ? { ...user, photo: '' }
+      : user
+  );
+
+  write('rm_users', users);
+  write('rm_current_user', currentUser);
+
+  $('profilePhoto').value = '';
+
+  refreshUser();
+
+  $('profileMessage').textContent =
+    currentUser.avatar
+      ? 'Photo removed. Your saved avatar is now displayed.'
+      : 'Profile photo removed.';
+});
+
+/* ALARM SYSTEM */
+let activeAlarmTask = null;
+let alarmSoundTimer = null;
+let snoozeTimers = new Map();
+
+/* NEW MUSICAL RINGTONE */
+function ringAlarm() {
+  stopAlarmSound();
+
+  try {
+    const AudioContextClass =
+      window.AudioContext || window.webkitAudioContext;
+
+    if (!AudioContextClass) {
+      console.warn('Audio is not supported by this browser.');
+      return;
+    }
+
+    alarmAudioContext = new AudioContextClass();
+
+    // Musical ringtone melody
+    const melody = [
+      784, 988, 1175, 988,
+      784, 988, 1175, 1318,
+      1175, 988, 784, 659
+    ];
+
+    function playRingtone() {
+      if (
+        !alarmAudioContext ||
+        alarmAudioContext.state === 'closed'
+      ) {
+        return;
+      }
+
+      const startTime = alarmAudioContext.currentTime;
+
+      melody.forEach((frequency, index) => {
+        const oscillator = alarmAudioContext.createOscillator();
+        const gain = alarmAudioContext.createGain();
+
+        const noteStart = startTime + index * 0.22;
+        const noteEnd = noteStart + 0.18;
+
+        oscillator.type = 'triangle';
+
+        oscillator.frequency.setValueAtTime(
+          frequency,
+          noteStart
+        );
+
+        gain.gain.setValueAtTime(0, noteStart);
+
+        gain.gain.linearRampToValueAtTime(
+          0.22,
+          noteStart + 0.03
+        );
+
+        gain.gain.setValueAtTime(
+          0.22,
+          noteEnd - 0.04
+        );
+
+        gain.gain.linearRampToValueAtTime(
+          0,
+          noteEnd
+        );
+
+        oscillator.connect(gain);
+        gain.connect(alarmAudioContext.destination);
+
+        oscillator.start(noteStart);
+        oscillator.stop(noteEnd);
+      });
+    }
+
+    alarmAudioContext.resume().then(() => {
+      if (
+        !alarmAudioContext ||
+        alarmAudioContext.state === 'closed'
+      ) {
+        return;
+      }
+
+      playRingtone();
+
+      // Repeat ringtone every 2.8 seconds
+      alarmSoundTimer = setInterval(
+        playRingtone,
+        2800
+      );
+    }).catch(error => {
+      console.warn('Could not start ringtone:', error);
+    });
+
+  } catch (error) {
+    console.warn('Ringtone error:', error);
+  }
+}
+
+/* STOP RINGTONE */
+function stopAlarmSound() {
+  if (alarmSoundTimer) {
+    clearInterval(alarmSoundTimer);
+  }
+
+  alarmSoundTimer = null;
+
+  if (
+    alarmAudioContext &&
+    alarmAudioContext.state !== 'closed'
+  ) {
+    alarmAudioContext.close();
+  }
+
+  alarmAudioContext = null;
+}
+
+/* SHOW ALARM */
+function showAlarm(task, key) {
+  if (activeAlarmTask) return;
+
+  activeAlarmTask = { task, key };
+
+  $('alarmTaskName').textContent = task.title;
+
+  $('alarmTaskDetails').textContent =
+    task.category === 'Medication' && task.medicine
+      ? `Medication: ${task.medicine.name}. ${task.medicine.dosage || ''}`
+      : (task.description || `Category: ${task.category}`);
+
+  $('alarmTaskTime').textContent =
+    `${niceDate(task)} · ${timeLabel(task.time)}`;
+
+  $('alarmOverlay').classList.remove('hidden');
+
+  ringAlarm();
+
+  const voiceText =
+    task.category === 'Medication' && task.medicine
+      ? `RemindMe alarm. It is time to take ${task.medicine.name}. ${task.medicine.dosage || ''}.`
+      : `RemindMe alarm. It is time for ${task.title}. ${task.description || ''}.`;
+
+  speakReminder(voiceText);
+}
+
+/* CLOSE ALARM */
+function closeAlarm() {
+  stopAlarmSound();
+
+  if ('speechSynthesis' in window) {
+    speechSynthesis.cancel();
+  }
+
+  $('alarmOverlay').classList.add('hidden');
+
+  activeAlarmTask = null;
+}
+
+/* COMPLETED BUTTON */
+$('alarmComplete').addEventListener('click', () => {
+  if (!activeAlarmTask) return;
+
+  const id = activeAlarmTask.task.id;
+
+  tasks = tasks.map(task =>
+    String(task.id) === String(id)
+      ? { ...task, completed: true }
+      : task
+  );
+
+  write('rm_tasks', tasks);
+
+  closeAlarm();
+  renderAll();
+});
+
+/* SNOOZE BUTTON */
+$('alarmSnooze').addEventListener('click', () => {
+  if (!activeAlarmTask) return;
+
+  const task = activeAlarmTask.task;
+  const id = task.id;
+
+  closeAlarm();
+
+  if (snoozeTimers.has(id)) {
+    clearTimeout(snoozeTimers.get(id));
+  }
+
+  const timer = setTimeout(() => {
+    const current = tasks.find(
+      t =>
+        String(t.id) === String(id) &&
+        String(t.userId) === String(currentUser?.id)
+    );
+
+    if (current && !current.completed) {
+      showAlarm(
+        current,
+        `snooze-${id}-${Date.now()}`
+      );
+    }
+
+    snoozeTimers.delete(id);
+  }, 5 * 60 * 1000);
+
+  snoozeTimers.set(id, timer);
+
+  $('notificationBadge').classList.remove('hidden');
+  $('notificationBadge').textContent = '1';
+});
+
+/* STOP / IGNORE BUTTON */
+$('alarmStop').addEventListener('click', closeAlarm);
+
+/* VOICE REMINDER CHECK */
+function scheduleVoiceCheck() {
+  if (window.remindMeTimer) {
+    clearInterval(window.remindMeTimer);
+  }
+
+  function fire(task, key) {
+    if (spoken.has(key)) return;
+
+    spoken.add(key);
+
+    write(
+      'rm_spoken_alerts',
+      [...spoken].slice(-500)
+    );
+
+    showAlarm(task, key);
+
+    if (
+      'Notification' in window &&
+      Notification.permission === 'granted'
+    ) {
+      new Notification('RemindMe alarm', {
+        body: `${task.title} · ${timeLabel(task.time)}`
+      });
+    }
+  }
+
+  function check() {
+    const now = new Date();
+
+    userTasks()
+      .filter(t => !t.completed)
+      .forEach(task => {
+        const start = dateTime(task);
+
+        const dailyMedicine =
+          task.category === 'Medication' &&
+          task.medicine?.daily &&
+          Number(task.medicine.days) > 1;
+
+        if (dailyMedicine) {
+          const end = new Date(start);
+
+          end.setDate(
+            end.getDate() + Number(task.medicine.days) - 1
+          );
+
+          const firstDay = new Date(
+            start.getFullYear(),
+            start.getMonth(),
+            start.getDate()
+          );
+
+          const lastDay = new Date(
+            end.getFullYear(),
+            end.getMonth(),
+            end.getDate(),
+            23, 59, 59
+          );
+
+          if (
+            now >= firstDay &&
+            now <= lastDay &&
+            now.getHours() === start.getHours() &&
+            now.getMinutes() === start.getMinutes()
+          ) {
+            fire(
+              task,
+              `${task.id}-daily-${localDateString(now)}`
+            );
+          }
+
+        } else if (sameMinute(start, now)) {
+          fire(
+            task,
+            `${task.id}-ontime-${localDateString(now)}`
+          );
+        }
+
+        const days = Number(task.reminderBefore || 0);
+
+        if (days) {
+          const advance = new Date(start);
+
+          advance.setDate(
+            advance.getDate() - days
+          );
+
+          if (sameMinute(advance, now)) {
+            fire(
+              task,
+              `${task.id}-${days}days-${localDateString(now)}`
+            );
+          }
+        }
+      });
+  }
+
+  check();
+
+  window.remindMeTimer = setInterval(
+    check,
+    10000
+  );
+}
+
+/* CHECK SAME DATE AND TIME */
+function sameMinute(a, b) {
+  return (
+    a.getFullYear() === b.getFullYear() &&
+    a.getMonth() === b.getMonth() &&
+    a.getDate() === b.getDate() &&
+    a.getHours() === b.getHours() &&
+    a.getMinutes() === b.getMinutes()
+  );
+}
+
+/* SHOW LOGIN FIRST */
+currentUser = null;
+localStorage.removeItem('rm_current_user');
+
+$('app').classList.add('hidden');
+$('authScreen').classList.remove('hidden');
+
+showAuthTab('login');
+</script>
+</body>
+</html>
